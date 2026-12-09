@@ -1,0 +1,15 @@
+<div class="section-stack">
+    <header class="page-heading compact"><h1>Manage users</h1></header>
+    <p class="notice" id="usersState" role="status">Loading accounts…</p>
+    <p class="notice notice-success" id="usersNotice" role="status" hidden></p>
+    <p class="notice notice-error" id="usersError" role="alert" hidden></p>
+    <div class="table-wrap" id="usersTable" hidden>
+        <table class="recipe-table admin-table" aria-label="User accounts">
+            <thead>
+            <tr><th scope="col">Account</th><th scope="col">Role</th>
+                <th scope="col">Status</th><th scope="col">Actions</th></tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+        </table>
+    </div>
+</div>

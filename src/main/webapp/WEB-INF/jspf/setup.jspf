@@ -1,0 +1,12 @@
+<%!
+    private static String uiText(Object value) {
+        if (value == null) return "";
+        return value.toString().replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
+    }
+%>
+<%
+    String uiPath = uiText(request.getContextPath());
+    boolean uiSignedIn = com.recipeapp.auth.AccountSessions.userId(session) != null;
+    boolean uiAdmin = com.recipeapp.auth.AccountSessions.isAdmin(session);
+%>

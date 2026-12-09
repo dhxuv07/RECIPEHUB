@@ -1,0 +1,27 @@
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+    <div class="shell site-bar">
+        <a class="wordmark" href="<%= uiPath %>/index.jsp">Recipe Sharing<span aria-hidden="true">.</span></a>
+        <button class="button button-subtle menu-toggle" id="menuToggle" type="button"
+            aria-controls="siteLinks" aria-expanded="false">Menu</button>
+        <nav class="site-links" id="siteLinks" aria-label="Main navigation">
+            <a href="<%= uiPath %>/recipes.jsp">Discover</a>
+            <% if (uiSignedIn) { %>
+                <a href="<%= uiPath %>/my-recipes.jsp">My recipes</a>
+                <% if (uiAdmin) { %>
+                    <a href="<%= uiPath %>/admin/dashboard.jsp">Admin</a>
+                <% } else { %>
+                    <a href="<%= uiPath %>/user/dashboard.jsp">Dashboard</a>
+                <% } %>
+                <a href="<%= uiPath %>/profile.jsp">Profile</a>
+                <form action="<%= uiPath %>/auth/logout" method="post">
+                    <button type="submit" class="nav-plain">Sign out</button>
+                </form>
+                <a class="button button-primary" href="<%= uiPath %>/recipe-form.jsp">Create recipe</a>
+            <% } else { %>
+                <a href="<%= uiPath %>/login.jsp">Sign in</a>
+                <a class="button button-primary" href="<%= uiPath %>/register.jsp">Create account</a>
+            <% } %>
+        </nav>
+    </div>
+</header>

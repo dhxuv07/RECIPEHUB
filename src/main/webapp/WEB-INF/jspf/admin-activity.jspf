@@ -1,0 +1,14 @@
+<div class="section-stack">
+    <header class="page-heading compact"><h1>Activity log</h1></header>
+    <p class="notice" id="activityState" role="status">Loading recent activity…</p>
+    <p class="notice notice-error" id="activityError" role="alert" hidden></p>
+    <div class="table-wrap" id="activityTable" hidden>
+        <table class="recipe-table" aria-label="Recent activity">
+            <thead>
+            <tr><th scope="col">When</th><th scope="col">Action</th>
+                <th scope="col">Actor ID</th><th scope="col">Details</th></tr>
+            </thead>
+            <tbody id="activityBody"></tbody>
+        </table>
+    </div>
+</div>
