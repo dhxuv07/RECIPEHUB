@@ -101,11 +101,9 @@ public class FirestoreMapperTest {
 
     @Test
     public void testTimestampConversion() {
-        Instant instant = Instant.now();
+        Instant instant = Instant.parse("2025-03-01T10:15:30.123456789Z");
         com.google.cloud.Timestamp ts = FirestoreMapper.instantToTimestamp(instant);
-        Instant converted = FirestoreMapper.timestampToInstant(ts);
-        
-        // Should be equal (within second precision)
-        assertEquals(instant.getEpochSecond(), converted.getEpochSecond());
+        assertEquals(123456789, ts.getNanos());
+        assertEquals(instant, FirestoreMapper.timestampToInstant(ts));
     }
 }

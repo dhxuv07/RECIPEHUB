@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "projectId": "recipe-migration-fixture",
+  "users": [
+    {
+      "id": "firebase_Fixture-Owner",
+      "name": "Legacy fixture owner",
+      "email": " Legacy.Owner@Example.test ",
+      "role": "ADMIN",
+      "active": true,
+      "createdAt": "2025-03-01T10:15:30.123456789Z",
+      "updatedAt": "2025-03-02T10:15:31.963421Z"
+    },
+    {
+      "id": "firebase_Inactive-Reader",
+      "name": "Legacy fixture reader",
+      "email": "legacy.reader@example.test",
+      "role": "USER",
+      "active": false,
+      "createdAt": "2025-03-01T10:15:30.123456789Z",
+      "updatedAt": "2025-03-02T10:15:31.963421Z"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "legacy-recipe-01",
+      "authorId": "firebase_Fixture-Owner",
+      "title": "Orange skillet cake",
+      "description": "Synthetic migration fixture.",
+      "category": "Dessert",
+      "imageUrl": "https://example.test/cake.jpg",
+      "ingredients": [
+        "Orange zest",
+        "Flour",
+        "Orange zest"
+      ],
+      "instructions": [
+        "Mix ingredients.",
+        "Bake the cake."
+      ],
+      "status": "APPROVED",
+      "createdAt": "2025-03-01T10:15:30.123456789Z",
+      "updatedAt": "2025-03-02T10:15:31.963421Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": "legacy-comment-01",
+      "recipeId": "legacy-recipe-01",
+      "userId": "firebase_Inactive-Reader",
+      "content": "The orange zest worked well.",
+      "createdAt": "2025-03-01T10:15:30.123456789Z",
+      "updatedAt": "2025-03-02T10:15:31.963421Z"
+    }
+  ],
+  "ratings": [
+    {
+      "id": "legacy-rating-original-id",
+      "recipeId": "legacy-recipe-01",
+      "userId": "firebase_Inactive-Reader",
+      "score": 4,
+      "createdAt": "2025-03-01T10:15:30.123456789Z",
+      "updatedAt": "2025-03-02T10:15:31.963421Z"
+    }
+  ],
+  "activityLogs": [
+    {
+      "id": "legacy-activity-01",
+      "userId": "system",
+      "action": "RECIPE_APPROVED",
+      "details": "Synthetic approval",
+      "timestamp": "2025-03-01T10:15:30.123456789Z"
+    }
+  ],
+  "settings": [
+    {
+      "id": "legacy-setting-01",
+      "key": "allowComments",
+      "value": "true",
+      "description": null,
+      "updatedAt": "2025-03-02T10:15:31.963421Z",
+      "updatedBy": "system"
+    }
+  ]
+}
