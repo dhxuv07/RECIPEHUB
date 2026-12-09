@@ -17,7 +17,7 @@ A Java web application for sharing, discovering, and rating recipes. The applica
 | src/test | Unit tests, MySQL integration tests, and synthetic migration fixtures |
 | pom.xml | Maven build and WAR packaging |
 
-See [JDBC setup](JDBC_SETUP.md) for database setup, integration tests, and administrator provisioning. It also covers the standalone legacy Firestore import. Routine Tomcat startup and sign-in use MySQL.
+See [JDBC setup](JDBC_SETUP.md) for database setup, integration tests, administrator provisioning, and importing an existing legacy JSON snapshot.
 
 ## Installation & Setup
 
