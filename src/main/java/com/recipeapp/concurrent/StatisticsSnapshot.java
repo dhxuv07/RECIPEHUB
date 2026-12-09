@@ -13,7 +13,7 @@ import java.util.Map;
  * - Using AtomicLong for individual counters (compare-and-swap atomicity)
  * - These provide visibility guarantees across threads without explicit locking
  * 
- * This is process-level synchronization. Firestore provides database-level atomicity.
+ * The counters coordinate updates within a single application process.
  */
 public class StatisticsSnapshot {
     private final ConcurrentHashMap<String, AtomicLong> counters = new ConcurrentHashMap<>();
