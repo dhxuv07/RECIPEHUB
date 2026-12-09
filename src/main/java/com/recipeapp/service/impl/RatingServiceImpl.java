@@ -38,10 +38,9 @@ public class RatingServiceImpl implements RatingService {
                 throw new ValidationException("Rating cannot be null");
             }
             
-            rating.validate();
-            
             // Ensure deterministic ID
             rating.setId(Rating.generateId(rating.getRecipeId(), rating.getUserId()));
+            validate(rating);
             
             // Check if user already rated this recipe
             Optional<Rating> existing = ratingRepository.findByRecipeAndUser(
@@ -77,7 +76,7 @@ public class RatingServiceImpl implements RatingService {
                 throw new ValidationException("Rating cannot be null");
             }
             
-            rating.validate();
+            validate(rating);
             rating.setUpdatedAt(Instant.now());
             
             Rating updated = ratingRepository.update(rating);
@@ -92,6 +91,14 @@ public class RatingServiceImpl implements RatingService {
         } catch (Exception e) {
             logger.error("Error updating rating: {}", e.getMessage());
             throw new DatabaseException("Failed to update rating: " + e.getMessage(), e);
+        }
+    }
+
+    private static void validate(Rating rating) {
+        try {
+            rating.validate();
+        } catch (IllegalArgumentException invalid) {
+            throw new ValidationException(invalid.getMessage(), invalid);
         }
     }
 

@@ -1,0 +1,6 @@
+<footer class="site-footer">
+    <div class="shell footer-inner">
+        <a class="wordmark" href="<%= uiPath %>/index.jsp">Recipe Sharing<span aria-hidden="true">.</span></a>
+        <a href="<%= uiPath %>/recipes.jsp">Discover recipes</a>
+    </div>
+</footer>

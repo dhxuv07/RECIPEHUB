@@ -1,6 +1,7 @@
 package com.recipeapp.service.impl;
 
 import com.recipeapp.exception.DatabaseException;
+import com.recipeapp.exception.RecipeConflictException;
 import com.recipeapp.exception.RecipeNotFoundException;
 import com.recipeapp.exception.UnauthorizedException;
 import com.recipeapp.exception.ValidationException;
@@ -13,7 +14,6 @@ import com.recipeapp.service.RecipeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -47,8 +47,6 @@ public class RecipeServiceImpl implements RecipeService {
                 throw new ValidationException("Recipe cannot be null");
             }
             
-            recipe.validate();
-            
             // Business rule: authorId must be the current user (no trusting user-supplied author ID)
             recipe.setAuthorId(userId);
             
@@ -59,6 +57,7 @@ public class RecipeServiceImpl implements RecipeService {
             
             // Business rule: new recipes start in PENDING status
             recipe.setStatus(RecipeStatus.PENDING);
+            validate(recipe);
             
             Recipe created = recipeRepository.create(recipe);
             
@@ -92,8 +91,6 @@ public class RecipeServiceImpl implements RecipeService {
                 throw new ValidationException("Recipe cannot be null");
             }
             
-            recipe.validate();
-            
             Recipe existing = recipeRepository.findById(recipe.getId())
                     .orElseThrow(() -> new RecipeNotFoundException("Recipe not found: " + recipe.getId()));
             
@@ -114,16 +111,15 @@ public class RecipeServiceImpl implements RecipeService {
                 recipe.setStatus(existing.getStatus());
             }
             
-            recipe.setUpdatedAt(Instant.now());
-            
-            Recipe updated = recipeRepository.update(recipe);
+            validate(recipe);
+            Recipe updated = recipeRepository.updateIfUnchanged(recipe, existing.getUpdatedAt());
             
             activityLogService.logActivity(userId, ActivityType.RECIPE_UPDATED,
                     "Recipe updated: " + recipe.getTitle());
             
             logger.info("Recipe updated: {} by user: {}", recipe.getId(), userId);
             return updated;
-        } catch (ValidationException | RecipeNotFoundException | UnauthorizedException | DatabaseException e) {
+        } catch (ValidationException | RecipeNotFoundException | UnauthorizedException | RecipeConflictException | DatabaseException e) {
             throw e;
         } catch (Exception e) {
             logger.error("Error updating recipe: {}", e.getMessage());
@@ -152,7 +148,7 @@ public class RecipeServiceImpl implements RecipeService {
                     "Recipe deleted: " + recipe.getTitle());
             
             logger.info("Recipe deleted: {} by user: {}", recipeId, userId);
-        } catch (ValidationException | RecipeNotFoundException | UnauthorizedException | DatabaseException e) {
+        } catch (ValidationException | RecipeNotFoundException | UnauthorizedException | RecipeConflictException | DatabaseException e) {
             throw e;
         } catch (Exception e) {
             logger.error("Error deleting recipe: {}", e.getMessage());
@@ -243,16 +239,14 @@ public class RecipeServiceImpl implements RecipeService {
                     .orElseThrow(() -> new RecipeNotFoundException("Recipe not found: " + recipeId));
             
             recipe.setStatus(RecipeStatus.APPROVED);
-            recipe.setUpdatedAt(Instant.now());
-            
-            Recipe updated = recipeRepository.update(recipe);
+            Recipe updated = recipeRepository.updateIfUnchanged(recipe, recipe.getUpdatedAt());
             
             activityLogService.logActivity("admin", ActivityType.RECIPE_APPROVED,
                     "Recipe approved: " + recipe.getTitle());
             
             logger.info("Recipe approved: {}", recipeId);
             return updated;
-        } catch (RecipeNotFoundException | ValidationException | DatabaseException e) {
+        } catch (RecipeNotFoundException | ValidationException | RecipeConflictException | DatabaseException e) {
             throw e;
         } catch (Exception e) {
             logger.error("Error approving recipe: {}", e.getMessage());
@@ -271,20 +265,26 @@ public class RecipeServiceImpl implements RecipeService {
                     .orElseThrow(() -> new RecipeNotFoundException("Recipe not found: " + recipeId));
             
             recipe.setStatus(RecipeStatus.REJECTED);
-            recipe.setUpdatedAt(Instant.now());
-            
-            Recipe updated = recipeRepository.update(recipe);
+            Recipe updated = recipeRepository.updateIfUnchanged(recipe, recipe.getUpdatedAt());
             
             activityLogService.logActivity("admin", ActivityType.RECIPE_REJECTED,
                     "Recipe rejected: " + recipe.getTitle());
             
             logger.info("Recipe rejected: {}", recipeId);
             return updated;
-        } catch (RecipeNotFoundException | ValidationException | DatabaseException e) {
+        } catch (RecipeNotFoundException | ValidationException | RecipeConflictException | DatabaseException e) {
             throw e;
         } catch (Exception e) {
             logger.error("Error rejecting recipe: {}", e.getMessage());
             throw new DatabaseException("Failed to reject recipe: " + e.getMessage(), e);
+        }
+    }
+
+    private static void validate(Recipe recipe) {
+        try {
+            recipe.validate();
+        } catch (IllegalArgumentException invalid) {
+            throw new ValidationException(invalid.getMessage(), invalid);
         }
     }
 

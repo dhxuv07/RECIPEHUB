@@ -3,6 +3,7 @@ package com.recipeapp.repository;
 import com.recipeapp.model.Recipe;
 import com.recipeapp.model.RecipeStatus;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,6 +61,11 @@ public interface RecipeRepository {
      * Update an existing recipe.
      */
     Recipe update(Recipe recipe);
+
+    /** Update an existing recipe read by the service. MySQL rejects a stale snapshot atomically. */
+    default Recipe updateIfUnchanged(Recipe recipe, Instant expectedUpdatedAt) {
+        return update(recipe);
+    }
     
     /**
      * Delete a recipe by ID.

@@ -1,0 +1,6 @@
+<div class="section-stack">
+    <header class="page-heading compact"><h1>Review recipes</h1></header>
+    <p class="notice" id="reviewState" role="status">Loading recipes…</p>
+    <p class="notice notice-error" id="reviewError" role="alert" hidden></p>
+    <ul class="action-list" id="reviewRecipes" aria-label="Recipes"></ul>
+</div>

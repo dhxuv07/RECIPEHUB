@@ -1,0 +1,9 @@
+<aside class="sidebar">
+    <h2>Administration</h2>
+    <nav class="workspace-nav" aria-label="Administration">
+        <a href="<%= uiPath %>/admin/dashboard.jsp"<%= "overview".equals(adminSection) ? " aria-current=\"page\"" : "" %>>Overview</a>
+        <a href="<%= uiPath %>/admin/dashboard.jsp?section=recipes"<%= "recipes".equals(adminSection) ? " aria-current=\"page\"" : "" %>>Recipe moderation</a>
+        <a href="<%= uiPath %>/admin/dashboard.jsp?section=users"<%= "users".equals(adminSection) ? " aria-current=\"page\"" : "" %>>Users</a>
+        <a href="<%= uiPath %>/admin/dashboard.jsp?section=activity"<%= "activity".equals(adminSection) ? " aria-current=\"page\"" : "" %>>Activity</a>
+    </nav>
+</aside>

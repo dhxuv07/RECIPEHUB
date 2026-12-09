@@ -1,0 +1,9 @@
+<dialog id="deleteModal" aria-labelledby="deleteTitle">
+    <h2 id="deleteTitle">Delete recipe?</h2>
+    <p>This removes the recipe from your collection.</p>
+    <p id="deleteError" class="notice notice-error" role="alert" hidden></p>
+    <form method="dialog" class="actions">
+        <button class="button button-subtle" type="submit" id="cancelDeleteBtn" autofocus>Cancel</button>
+        <button class="button button-danger" type="button" id="confirmDeleteBtn">Delete recipe</button>
+    </form>
+</dialog>
