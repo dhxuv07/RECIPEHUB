@@ -7,9 +7,7 @@ import java.util.Objects;
  * User domain model.
  * 
  * Represents a user in the Recipe Sharing Platform.
- * 
- * Important: Passwords are NOT stored in Firestore. Authentication will be
- * handled separately in a later phase.
+ * The MySQL account repository manages password credentials separately.
  */
 public class User {
     private String id;
