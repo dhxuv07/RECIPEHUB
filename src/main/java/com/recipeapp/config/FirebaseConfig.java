@@ -1,6 +1,6 @@
 package com.recipeapp.config;
 
-import com.google.auth.oauth2.GoogleCredentials;
+import com.google.auth.oauth2.ServiceAccountCredentials;
 import com.google.cloud.firestore.Firestore;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
@@ -8,8 +8,11 @@ import com.google.firebase.cloud.FirestoreClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 
 /**
  * Firebase configuration and initialization class.
@@ -22,8 +25,7 @@ import java.io.IOException;
  */
 public class FirebaseConfig {
     private static final Logger logger = LoggerFactory.getLogger(FirebaseConfig.class);
-    private static Firestore firestore;
-    private static boolean initialized = false;
+    private static volatile Firestore firestore;
 
     /**
      * Initialize Firebase Admin SDK.
@@ -31,48 +33,41 @@ public class FirebaseConfig {
      * 
      * @throws RuntimeException if initialization fails
      */
-    public synchronized static void initialize() {
-        if (initialized && firestore != null) {
-            logger.debug("Firebase already initialized");
+    public static synchronized void initialize() {
+        if (firestore != null) {
             return;
         }
 
-        try {
-            String credentialPath = System.getenv("GOOGLE_APPLICATION_CREDENTIALS");
-            if (credentialPath == null || credentialPath.isEmpty()) {
-                throw new RuntimeException(
-                    "GOOGLE_APPLICATION_CREDENTIALS environment variable not set. " +
-                    "Please configure it to point to the Firebase service-account JSON file."
-                );
-            }
-
-            GoogleCredentials credentials = GoogleCredentials.fromStream(
-                new FileInputStream(credentialPath)
-            );
-
-            FirebaseOptions options = FirebaseOptions.builder()
-                .setCredentials(credentials)
-                .setProjectId("recipe-sharing-63c2b")
-                .build();
-
-            if (FirebaseApp.getApps().isEmpty()) {
-                FirebaseApp.initializeApp(options);
-                logger.info("Firebase Admin SDK initialized successfully");
-            } else {
-                logger.debug("Firebase Admin SDK already initialized");
-            }
-
-            firestore = FirestoreClient.getFirestore();
-            initialized = true;
-            logger.info("Firestore instance obtained successfully");
-
-        } catch (IOException e) {
-            logger.error("Failed to initialize Firebase: {}", e.getMessage());
-            throw new RuntimeException("Firebase initialization failed: " + e.getMessage(), e);
-        } catch (Exception e) {
-            logger.error("Unexpected error during Firebase initialization: {}", e.getMessage());
-            throw new RuntimeException("Unexpected Firebase initialization error: " + e.getMessage(), e);
+        String credentialPath = System.getenv("GOOGLE_APPLICATION_CREDENTIALS");
+        if (credentialPath == null || credentialPath.isBlank()) {
+            throw new IllegalStateException("Set GOOGLE_APPLICATION_CREDENTIALS to the Firebase service-account JSON file.");
         }
+
+        ServiceAccountCredentials credentials;
+        try (InputStream stream = Files.newInputStream(Path.of(credentialPath))) {
+            credentials = ServiceAccountCredentials.fromStream(stream);
+        } catch (IOException | InvalidPathException e) {
+            throw new IllegalStateException("Unable to load the service-account JSON from GOOGLE_APPLICATION_CREDENTIALS.");
+        }
+
+        String projectId = credentials.getProjectId();
+        if (projectId == null || projectId.isBlank()) {
+            throw new IllegalStateException("The Firebase service-account JSON must contain a project_id.");
+        }
+        FirebaseOptions options = FirebaseOptions.builder()
+            .setCredentials(credentials)
+            .setProjectId(projectId)
+            .build();
+        FirebaseApp app = FirebaseApp.getApps().stream()
+            .filter(candidate -> FirebaseApp.DEFAULT_APP_NAME.equals(candidate.getName()))
+            .findFirst()
+            .orElseGet(() -> FirebaseApp.initializeApp(options));
+        if (!projectId.equals(app.getOptions().getProjectId())) {
+            throw new IllegalStateException("Firebase default app project differs from the service-account project.");
+        }
+
+        firestore = FirestoreClient.getFirestore(app);
+        logger.info("Firebase Admin and Firestore initialized for project {}", projectId);
     }
 
     /**
@@ -83,7 +78,7 @@ public class FirebaseConfig {
      * @throws RuntimeException if Firebase is not properly configured
      */
     public static Firestore getFirestore() {
-        if (!initialized || firestore == null) {
+        if (firestore == null) {
             initialize();
         }
         return firestore;
@@ -95,6 +90,6 @@ public class FirebaseConfig {
      * @return true if initialized, false otherwise
      */
     public static boolean isInitialized() {
-        return initialized && firestore != null;
+        return firestore != null;
     }
 }

@@ -1,12 +1,12 @@
 package com.recipeapp.filter;
 
+import com.recipeapp.util.ServletJson;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
-import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.Objects;
 
 /**
  * Role-based Authorization Filter.
@@ -35,7 +36,6 @@ import java.io.IOException;
  * - If user role does NOT match: return 403 Forbidden
  * - This filter runs AFTER AuthenticationFilter
  */
-@WebFilter(urlPatterns = {"/admin/*", "/user/*"})
 public class RoleAuthorizationFilter implements Filter {
     private static final Logger logger = LoggerFactory.getLogger(RoleAuthorizationFilter.class);
     
@@ -59,24 +59,20 @@ public class RoleAuthorizationFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
         
-        String requestPath = httpRequest.getRequestURI();
         String contextPath = httpRequest.getContextPath();
-        String relativePath = requestPath.substring(contextPath.length());
-        
+        String relativePath = httpRequest.getServletPath() + Objects.toString(httpRequest.getPathInfo(), "");
+
         // Get user role from session
         String userRole = getUserRole(httpRequest);
         
         // Check authorization based on path
-        if (relativePath.startsWith("/admin/")) {
+        if ("/admin".equals(relativePath) || relativePath.startsWith("/admin/")) {
+            httpResponse.setHeader("Cache-Control", "no-store");
             if (!ROLE_ADMIN.equals(userRole)) {
                 logger.warn("Unauthorized access attempt to admin endpoint by user with role: {}", userRole);
                 
-                // Determine response type
-                String accept = httpRequest.getHeader("Accept");
-                if (accept != null && accept.contains("application/json")) {
-                    httpResponse.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                    httpResponse.setContentType("application/json");
-                    httpResponse.getWriter().write("{\"error\": \"Forbidden - Admin access required\"}");
+                if (ServletJson.wantsJson(httpRequest)) {
+                    ServletJson.error(httpResponse, HttpServletResponse.SC_FORBIDDEN, "Forbidden - Admin access required");
                 } else {
                     httpResponse.sendRedirect(contextPath + "/error.jsp?code=403&message=Admin access required");
                 }

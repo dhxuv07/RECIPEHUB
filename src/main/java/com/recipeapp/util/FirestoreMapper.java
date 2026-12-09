@@ -64,12 +64,12 @@ public class FirestoreMapper {
             
             com.google.cloud.Timestamp createdTs = snapshot.getTimestamp("createdAt");
             if (createdTs != null) {
-                user.setCreatedAt(createdTs.toDate().toInstant());
+                user.setCreatedAt(timestampToInstant(createdTs));
             }
             
             com.google.cloud.Timestamp updatedTs = snapshot.getTimestamp("updatedAt");
             if (updatedTs != null) {
-                user.setUpdatedAt(updatedTs.toDate().toInstant());
+                user.setUpdatedAt(timestampToInstant(updatedTs));
             }
             
             return user;
@@ -127,12 +127,12 @@ public class FirestoreMapper {
             
             com.google.cloud.Timestamp createdTs = snapshot.getTimestamp("createdAt");
             if (createdTs != null) {
-                recipe.setCreatedAt(createdTs.toDate().toInstant());
+                recipe.setCreatedAt(timestampToInstant(createdTs));
             }
             
             com.google.cloud.Timestamp updatedTs = snapshot.getTimestamp("updatedAt");
             if (updatedTs != null) {
-                recipe.setUpdatedAt(updatedTs.toDate().toInstant());
+                recipe.setUpdatedAt(timestampToInstant(updatedTs));
             }
             
             return recipe;
@@ -176,16 +176,16 @@ public class FirestoreMapper {
             rating.setUserId(snapshot.getString("userId"));
             
             Long score = snapshot.getLong("score");
-            rating.setScore(score != null ? score.intValue() : 0);
+            rating.setScore(score != null ? Math.toIntExact(score) : 0);
             
             com.google.cloud.Timestamp createdTs = snapshot.getTimestamp("createdAt");
             if (createdTs != null) {
-                rating.setCreatedAt(createdTs.toDate().toInstant());
+                rating.setCreatedAt(timestampToInstant(createdTs));
             }
             
             com.google.cloud.Timestamp updatedTs = snapshot.getTimestamp("updatedAt");
             if (updatedTs != null) {
-                rating.setUpdatedAt(updatedTs.toDate().toInstant());
+                rating.setUpdatedAt(timestampToInstant(updatedTs));
             }
             
             return rating;
@@ -231,12 +231,12 @@ public class FirestoreMapper {
             
             com.google.cloud.Timestamp createdTs = snapshot.getTimestamp("createdAt");
             if (createdTs != null) {
-                comment.setCreatedAt(createdTs.toDate().toInstant());
+                comment.setCreatedAt(timestampToInstant(createdTs));
             }
             
             com.google.cloud.Timestamp updatedTs = snapshot.getTimestamp("updatedAt");
             if (updatedTs != null) {
-                comment.setUpdatedAt(updatedTs.toDate().toInstant());
+                comment.setUpdatedAt(timestampToInstant(updatedTs));
             }
             
             return comment;
@@ -284,7 +284,7 @@ public class FirestoreMapper {
             
             com.google.cloud.Timestamp timestamp = snapshot.getTimestamp("timestamp");
             if (timestamp != null) {
-                log.setTimestamp(timestamp.toDate().toInstant());
+                log.setTimestamp(timestampToInstant(timestamp));
             }
             
             return log;
@@ -330,7 +330,7 @@ public class FirestoreMapper {
             
             com.google.cloud.Timestamp updatedTs = snapshot.getTimestamp("updatedAt");
             if (updatedTs != null) {
-                setting.setUpdatedAt(updatedTs.toDate().toInstant());
+                setting.setUpdatedAt(timestampToInstant(updatedTs));
             }
             
             setting.setUpdatedBy(snapshot.getString("updatedBy"));
@@ -350,7 +350,7 @@ public class FirestoreMapper {
         if (instant == null) {
             return null;
         }
-        return com.google.cloud.Timestamp.of(java.util.Date.from(instant));
+        return com.google.cloud.Timestamp.ofTimeSecondsAndNanos(instant.getEpochSecond(), instant.getNano());
     }
 
     /**
@@ -360,6 +360,6 @@ public class FirestoreMapper {
         if (timestamp == null) {
             return null;
         }
-        return timestamp.toDate().toInstant();
+        return Instant.ofEpochSecond(timestamp.getSeconds(), timestamp.getNanos());
     }
 }

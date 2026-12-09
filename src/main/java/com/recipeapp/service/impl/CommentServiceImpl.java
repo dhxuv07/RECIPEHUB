@@ -38,12 +38,12 @@ public class CommentServiceImpl implements CommentService {
                 throw new ValidationException("Comment cannot be null");
             }
             
-            comment.validate();
             
             if (comment.getId() == null || comment.getId().isBlank()) {
                 comment.setId(UUID.randomUUID().toString());
             }
             
+            validate(comment);
             Comment created = commentRepository.create(comment);
             
             activityLogService.logActivity(comment.getUserId(), ActivityType.COMMENT_CREATED,
@@ -79,6 +79,7 @@ public class CommentServiceImpl implements CommentService {
             comment.setCreatedAt(existing.getCreatedAt());
             comment.setUpdatedAt(Instant.now());
             
+            validate(comment);
             Comment updated = commentRepository.update(comment);
             
             activityLogService.logActivity(userId, ActivityType.COMMENT_UPDATED,
@@ -115,6 +116,14 @@ public class CommentServiceImpl implements CommentService {
         } catch (Exception e) {
             logger.error("Error deleting comment: {}", e.getMessage());
             throw new DatabaseException("Failed to delete comment: " + e.getMessage(), e);
+        }
+    }
+
+    private static void validate(Comment comment) {
+        try {
+            comment.validate();
+        } catch (IllegalArgumentException invalid) {
+            throw new ValidationException(invalid.getMessage(), invalid);
         }
     }
 
